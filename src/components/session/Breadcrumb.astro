@@ -1,0 +1,28 @@
+---
+import type { Study } from '~/types';
+
+export interface Props {
+  study?: Study;
+  sessionTitle: string;
+}
+
+const { study, sessionTitle } = Astro.props;
+---
+
+<nav class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400 mb-6" aria-label="Breadcrumb">
+  <a href="/" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+    Home
+  </a>
+  <span class="text-gray-400">/</span>
+  {study && (
+    <>
+      <a href={`/study/${study.permalink}`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+        {study.title}
+      </a>
+      <span class="text-gray-400">/</span>
+    </>
+  )}
+  <span class="text-gray-900 dark:text-gray-100 font-medium">
+    {sessionTitle}
+  </span>
+</nav>

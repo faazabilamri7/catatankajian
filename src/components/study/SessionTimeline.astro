@@ -1,0 +1,158 @@
+---
+import type { Session } from '~/types';
+
+export interface Props {
+  sessions: Session[];
+  studyId: string;
+}
+
+const { sessions, studyId } = Astro.props;
+
+// Sort options
+const sortOptions = [
+  { value: 'date-desc', label: 'Newest First' },
+  { value: 'date-asc', label: 'Oldest First' },
+  { value: 'title', label: 'By Title' },
+  { value: 'number', label: 'By Session Number' },
+];
+
+// Default sort by date desc
+let sortedSessions = [...sessions].sort((a, b) => b.publishDate.getTime() - a.publishDate.getTime());
+---
+
+<div class="mb-8">
+  <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Study Sessions</h2>
+
+  <!-- Sort Controls -->
+  <div class="mb-6">
+    <label for="sort-select" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+      Sort Sessions:
+    </label>
+    <select
+      id="sort-select"
+      class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+    >
+      {sortOptions.map((option) => (
+        <option value={option.value} selected={option.value === 'date-desc'}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  </div>
+
+  <!-- Sessions Timeline -->
+  <div class="relative">
+    {sortedSessions.length === 0 ? (
+      <p class="text-gray-500 dark:text-gray-400">No sessions available for this study.</p>
+    ) : (
+      <div class="space-y-6">
+        {sortedSessions.map((session, index) => (
+          <div class="relative flex items-start">
+            <!-- Timeline Line -->
+            <div class="absolute left-4 top-8 bottom-0 w-0.5 bg-gray-300 dark:bg-gray-600"></div>
+
+            <!-- Timeline Dot -->
+            <div class="relative z-10 flex-shrink-0 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
+              {(session as any).sessionNumber || index + 1}
+            </div>
+
+            <!-- Session Content -->
+            <div class="ml-6 flex-1 bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700" data-session-item data-session={JSON.stringify({ publishDate: session.publishDate.toISOString(), title: session.title, sessionNumber: (session as any).sessionNumber || index + 1 })}>
+              <div class="flex flex-col md:flex-row md:items-start md:justify-between">
+                <div class="flex-1">
+                  <h3 class="text-xl font-semibold mb-2 text-gray-900 dark:text-white">
+                    <a href={`/session/${session.permalink}`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                      {session.title}
+                    </a>
+                  </h3>
+
+                  {session.excerpt && (
+                    <p class="text-gray-600 dark:text-gray-300 mb-3">
+                      {session.excerpt}
+                    </p>
+                  )}
+
+                  <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+                    <span>{session.publishDate.toLocaleDateString()}</span>
+                    {session.author && <span>By {session.author}</span>}
+                    {session.readingTime && <span>{session.readingTime} min read</span>}
+                  </div>
+
+                  {session.tags && session.tags.length > 0 && (
+                    <div class="mt-3">
+                      {session.tags.map((tag) => (
+                        <span class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-xs px-2 py-1 rounded mr-2 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors" data-tag>
+                          {tag.title}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {session.image && (
+                  <div class="mt-4 md:mt-0 md:ml-6 flex-shrink-0">
+                    <img
+                      src={session.image}
+                      alt={session.title}
+                      class="w-24 h-24 object-cover rounded-lg"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const sortSelect = document.getElementById('sort-select') as HTMLSelectElement;
+    const timelineContainer = document.querySelector('.space-y-6') as HTMLElement;
+
+    if (!sortSelect || !timelineContainer) return;
+
+    sortSelect.addEventListener('change', () => {
+      const sortValue = sortSelect.value;
+      const sessionItems = Array.from(timelineContainer.children) as HTMLElement[];
+
+      sessionItems.sort((a, b) => {
+        const aData = JSON.parse(a.dataset.session || '{}');
+        const bData = JSON.parse(b.dataset.session || '{}');
+
+        switch (sortValue) {
+          case 'date-asc':
+            return new Date(aData.publishDate).getTime() - new Date(bData.publishDate).getTime();
+          case 'date-desc':
+            return new Date(bData.publishDate).getTime() - new Date(aData.publishDate).getTime();
+          case 'title':
+            return aData.title.localeCompare(bData.title);
+          case 'number':
+            return (aData.sessionNumber || 0) - (bData.sessionNumber || 0);
+          default:
+            return 0;
+        }
+      });
+
+      sessionItems.forEach(item => timelineContainer.appendChild(item));
+    });
+
+    // Tag filtering
+    const tagElements = document.querySelectorAll('[data-tag]');
+    tagElements.forEach(tag => {
+      tag.addEventListener('click', () => {
+        const tagText = tag.textContent?.toLowerCase();
+        sessionItems.forEach((item) => {
+          const itemTags = Array.from(item.querySelectorAll('[data-tag]')).map(t => t.textContent?.toLowerCase() || '');
+          if (itemTags.includes(tagText)) {
+            (item as HTMLElement).style.display = '';
+          } else {
+            (item as HTMLElement).style.display = 'none';
+          }
+        });
+      });
+    });
+  });
+</script>

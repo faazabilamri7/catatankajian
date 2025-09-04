@@ -1,0 +1,38 @@
+---
+export interface Props {
+  placeholder?: string;
+}
+
+const { placeholder = 'Search studies...' } = Astro.props;
+---
+
+<div class="mb-8">
+  <input
+    type="text"
+    id="study-search"
+    placeholder={placeholder}
+    class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-800 dark:text-white"
+  />
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('study-search') as HTMLInputElement;
+    const studyCards = document.querySelectorAll('[data-study-id]');
+
+    searchInput.addEventListener('input', (e) => {
+      const query = (e.target as HTMLInputElement).value.toLowerCase();
+      studyCards.forEach((card) => {
+        const title = card.querySelector('h3')?.textContent?.toLowerCase() || '';
+        const excerpt = card.querySelector('p')?.textContent?.toLowerCase() || '';
+        const tags = Array.from(card.querySelectorAll('[data-tag]')).map(tag => tag.textContent?.toLowerCase() || '').join(' ');
+
+        if (title.includes(query) || excerpt.includes(query) || tags.includes(query)) {
+          (card as HTMLElement).style.display = '';
+        } else {
+          (card as HTMLElement).style.display = 'none';
+        }
+      });
+    });
+  });
+</script>

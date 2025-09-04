@@ -1,0 +1,48 @@
+---
+import type { Session } from '~/types';
+
+export interface Props {
+  prevSession?: Session | null;
+  nextSession?: Session | null;
+}
+
+const { prevSession, nextSession } = Astro.props;
+---
+
+<div class="flex justify-between items-center mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
+  {prevSession ? (
+    <a
+      href={`/session/${prevSession.permalink}`}
+      class="flex items-center space-x-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"
+      aria-label={`Previous session: ${prevSession.title}`}
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+      </svg>
+      <div class="text-left">
+        <div class="text-sm text-gray-500 dark:text-gray-400">Previous</div>
+        <div class="font-medium">{prevSession.title}</div>
+      </div>
+    </a>
+  ) : (
+    <div></div>
+  )}
+
+  {nextSession ? (
+    <a
+      href={`/session/${nextSession.permalink}`}
+      class="flex items-center space-x-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"
+      aria-label={`Next session: ${nextSession.title}`}
+    >
+      <div class="text-right">
+        <div class="text-sm text-gray-500 dark:text-gray-400">Next</div>
+        <div class="font-medium">{nextSession.title}</div>
+      </div>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+      </svg>
+    </a>
+  ) : (
+    <div></div>
+  )}
+</div>

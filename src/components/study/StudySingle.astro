@@ -1,0 +1,96 @@
+---
+import PageLayout from '~/layouts/PageLayout.astro';
+import StudySidebar from './StudySidebar.astro';
+import SessionTimeline from './SessionTimeline.astro';
+import Image from '~/components/common/Image.astro';
+import { findImage } from '~/utils/images';
+import type { Study, Session } from '~/types';
+
+export interface Props {
+  study: Study;
+  sessions: Session[];
+}
+
+const { study, sessions } = Astro.props;
+const image = await findImage(study.image);
+
+const metadata = {
+  title: study.title,
+  description: study.excerpt,
+  openGraph: {
+    images: image ? [{ url: image.src }] : [],
+  },
+};
+---
+
+<PageLayout metadata={metadata}>
+  <div class="container mx-auto px-4 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <!-- Main Content -->
+      <div class="lg:col-span-3">
+        <!-- Study Header -->
+        <div class="mb-8">
+          {image && (
+            <div class="mb-6">
+              <Image
+                src={image}
+                class="w-full h-64 md:h-96 object-cover rounded-lg shadow-lg"
+                alt={study.title}
+                loading="eager"
+              />
+            </div>
+          )}
+
+          <h1 class="text-3xl md:text-4xl font-bold mb-4 text-gray-900 dark:text-white">
+            {study.title}
+          </h1>
+
+          {study.excerpt && (
+            <p class="text-lg text-gray-600 dark:text-gray-300 mb-4">
+              {study.excerpt}
+            </p>
+          )}
+
+          <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+            {study.publishDate && (
+              <span>Published: {study.publishDate.toLocaleDateString()}</span>
+            )}
+            {study.author && (
+              <span>Author: {study.author}</span>
+            )}
+            {study.category && (
+              <span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">
+                {study.category.title}
+              </span>
+            )}
+          </div>
+
+          {study.tags && study.tags.length > 0 && (
+            <div class="mt-4">
+              {study.tags.map((tag) => (
+                <span class="inline-block bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-xs px-2 py-1 rounded mr-2 mb-2">
+                  {tag.title}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <!-- Study Content -->
+        {study.Content && (
+          <div class="prose prose-lg dark:prose-invert max-w-none mb-8">
+            <study.Content />
+          </div>
+        )}
+
+        <!-- Sessions Timeline -->
+        <SessionTimeline sessions={sessions} studyId={study.id} />
+      </div>
+
+      <!-- Sidebar -->
+      <div class="lg:col-span-1">
+        <StudySidebar study={study} sessions={sessions} />
+      </div>
+    </div>
+  </div>
+</PageLayout>

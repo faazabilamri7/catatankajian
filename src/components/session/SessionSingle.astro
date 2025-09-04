@@ -1,0 +1,142 @@
+---
+import PageLayout from '~/layouts/PageLayout.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import PreviousNext from './PreviousNext.astro';
+import BackToStudy from './BackToStudy.astro';
+import Image from '~/components/common/Image.astro';
+import { findImage } from '~/utils/images';
+import type { Session, Study } from '~/types';
+
+export interface Props {
+  session: Session;
+  study?: Study;
+  prevSession?: Session | null;
+  nextSession?: Session | null;
+}
+
+const { session, study, prevSession, nextSession } = Astro.props;
+const image = await findImage(session.image);
+
+// Detect if content contains Arabic characters for RTL support
+const hasArabic = /[\u0600-\u06FF]/.test(session.title + (session.Content?.toString() || ''));
+
+const metadata = {
+  title: session.title,
+  description: session.excerpt,
+  openGraph: {
+    images: image ? [{ url: image.src }] : [],
+  },
+};
+---
+
+<PageLayout metadata={metadata}>
+  <!-- Import fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <div class="min-h-screen bg-white dark:bg-gray-900">
+    <article class={`max-w-4xl mx-auto px-4 py-8 ${hasArabic ? 'rtl' : 'ltr'}`} dir={hasArabic ? 'rtl' : 'ltr'}>
+      <!-- Breadcrumb -->
+      <Breadcrumb study={study} sessionTitle={session.title} />
+
+      <!-- Back to Study -->
+      <BackToStudy study={study} />
+
+      <!-- Session Header -->
+      <header class="mb-8">
+        {image && (
+          <div class="mb-6">
+            <Image
+              src={image}
+              class={`w-full h-64 md:h-96 object-cover rounded-lg shadow-lg ${hasArabic ? 'rtl' : 'ltr'}`}
+              alt={session.title}
+              loading="eager"
+            />
+          </div>
+        )}
+
+        <h1 class={`text-3xl md:text-4xl font-bold mb-4 text-gray-900 dark:text-white ${hasArabic ? 'font-noto-sans-arabic' : 'font-inter'}`}>
+          {session.title}
+        </h1>
+
+        {session.excerpt && (
+          <p class={`text-lg text-gray-600 dark:text-gray-300 mb-4 ${hasArabic ? 'font-noto-sans-arabic' : 'font-inter'}`}>
+            {session.excerpt}
+          </p>
+        )}
+
+        <div class={`flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 ${hasArabic ? 'rtl' : 'ltr'}`}>
+          {session.publishDate && (
+            <span>Published: {session.publishDate.toLocaleDateString()}</span>
+          )}
+          {session.author && (
+            <span>Author: {session.author}</span>
+          )}
+          {session.category && (
+            <span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">
+              {session.category.title}
+            </span>
+          )}
+        </div>
+
+        {session.tags && session.tags.length > 0 && (
+          <div class={`mt-4 ${hasArabic ? 'rtl' : 'ltr'}`}>
+            {session.tags.map((tag) => (
+              <span class="inline-block bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-xs px-2 py-1 rounded mr-2 mb-2">
+                {tag.title}
+              </span>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <!-- Session Content -->
+      {session.Content && (
+        <div class={`prose prose-lg dark:prose-invert max-w-none mb-8 ${hasArabic ? 'rtl prose-rtl' : 'ltr'} ${hasArabic ? 'font-noto-sans-arabic' : 'font-inter'} prose-headings:font-bold prose-headings:leading-tighter prose-headings:tracking-tighter prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-img:rounded-md prose-img:shadow-lg prose-pre:bg-gray-900 dark:prose-pre:bg-gray-800 prose-code:text-blue-600 dark:prose-code:text-blue-400 prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-mono`}>
+          <session.Content />
+        </div>
+      )}
+
+      <!-- Previous/Next Navigation -->
+      <PreviousNext prevSession={prevSession} nextSession={nextSession} />
+    </article>
+  </div>
+
+  <!-- Keyboard Shortcuts Script -->
+  <script>
+    document.addEventListener('keydown', (event) => {
+      // Only handle shortcuts when not typing in input/textarea
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+        return;
+      }
+
+      const prevLink = document.querySelector('a[aria-label*="Previous"]') as HTMLAnchorElement;
+      const nextLink = document.querySelector('a[aria-label*="Next"]') as HTMLAnchorElement;
+      const backLink = document.querySelector('a[aria-label*="Back to study"]') as HTMLAnchorElement;
+
+      switch (event.key) {
+        case 'ArrowLeft':
+          if (prevLink) {
+            event.preventDefault();
+            prevLink.click();
+          }
+          break;
+        case 'ArrowRight':
+          if (nextLink) {
+            event.preventDefault();
+            nextLink.click();
+          }
+          break;
+        case 'b':
+        case 'B':
+          if (backLink) {
+            event.preventDefault();
+            backLink.click();
+          }
+          break;
+      }
+    });
+  </script>
+</PageLayout>

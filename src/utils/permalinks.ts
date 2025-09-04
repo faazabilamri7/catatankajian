@@ -1,6 +1,7 @@
 import slugify from 'limax';
 
 import { SITE, APP_BLOG } from 'astrowind:config';
+import { APP_STUDY, APP_SESSION } from 'astrowind:config';
 
 import { trim } from '~/utils/utils';
 
@@ -26,6 +27,18 @@ export const CATEGORY_BASE = cleanSlug(APP_BLOG?.category?.pathname);
 export const TAG_BASE = cleanSlug(APP_BLOG?.tag?.pathname) || 'tag';
 
 export const POST_PERMALINK_PATTERN = trimSlash(APP_BLOG?.post?.permalink || `${BLOG_BASE}/%slug%`);
+
+export const STUDY_BASE = cleanSlug(APP_STUDY?.list?.pathname);
+export const STUDY_CATEGORY_BASE = cleanSlug(APP_STUDY?.category?.pathname);
+export const STUDY_TAG_BASE = cleanSlug(APP_STUDY?.tag?.pathname) || 'study-tag';
+
+export const STUDY_PERMALINK_PATTERN = trimSlash(APP_STUDY?.post?.permalink || `${STUDY_BASE}/%slug%`);
+
+export const SESSION_BASE = cleanSlug(APP_SESSION?.list?.pathname);
+export const SESSION_CATEGORY_BASE = cleanSlug(APP_SESSION?.category?.pathname);
+export const SESSION_TAG_BASE = cleanSlug(APP_SESSION?.tag?.pathname) || 'session-tag';
+
+export const SESSION_PERMALINK_PATTERN = trimSlash(APP_SESSION?.post?.permalink || `${SESSION_BASE}/%slug%`);
 
 /** */
 export const getCanonical = (path = ''): string | URL => {

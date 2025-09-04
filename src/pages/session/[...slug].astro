@@ -1,0 +1,40 @@
+---
+import { fetchSessions, getStaticPathsSessionPost } from '~/utils/session';
+import { fetchStudies, findStudiesByIds } from '~/utils/study';
+import SessionSingle from '~/components/session/SessionSingle.astro';
+import type { Session, Study } from '~/types';
+
+export async function getStaticPaths() {
+  const paths = await getStaticPathsSessionPost();
+  return paths.map((path) => ({
+    params: { slug: path.params.session },
+    props: { session: path.props.session },
+  }));
+}
+
+const { session } = Astro.props as { session: Session };
+const { slug } = Astro.params;
+
+// Fetch the study this session belongs to
+const studyId = (session as any).studyId;
+let study: Study | undefined;
+if (studyId) {
+  const studies = await findStudiesByIds([studyId]);
+  study = studies[0];
+}
+
+// Fetch all sessions for navigation (prev/next)
+const allSessions = await fetchSessions();
+const studySessions = studyId ? allSessions.filter((s) => (s as any).studyId === studyId) : [];
+const sortedSessions = studySessions.sort((a, b) => b.publishDate.getTime() - a.publishDate.getTime());
+const currentIndex = sortedSessions.findIndex((s) => s.slug === session.slug);
+const prevSession = currentIndex > 0 ? sortedSessions[currentIndex - 1] : null;
+const nextSession = currentIndex < sortedSessions.length - 1 ? sortedSessions[currentIndex + 1] : null;
+---
+
+<SessionSingle
+  session={session}
+  study={study}
+  prevSession={prevSession}
+  nextSession={nextSession}
+/>

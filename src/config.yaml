@@ -63,6 +63,68 @@ apps:
     isRelatedPostsEnabled: true
     relatedPostsCount: 4
 
+  study:
+    isEnabled: true
+    postsPerPage: 6
+
+    post:
+      isEnabled: true
+      permalink: '/%slug%' # Variables: %slug%, %year%, %month%, %day%, %hour%, %minute%, %second%, %category%
+      robots:
+        index: true
+
+    list:
+      isEnabled: true
+      pathname: 'study' # Study main path
+      robots:
+        index: true
+
+    category:
+      isEnabled: true
+      pathname: 'study-category' # Category main path
+      robots:
+        index: true
+
+    tag:
+      isEnabled: true
+      pathname: 'study-tag' # Tag main path
+      robots:
+        index: false
+
+    isRelatedPostsEnabled: true
+    relatedPostsCount: 4
+
+  session:
+    isEnabled: true
+    postsPerPage: 6
+
+    post:
+      isEnabled: true
+      permalink: '/%slug%' # Variables: %slug%, %year%, %month%, %day%, %hour%, %minute%, %second%, %category%
+      robots:
+        index: true
+
+    list:
+      isEnabled: true
+      pathname: 'session' # Session main path
+      robots:
+        index: true
+
+    category:
+      isEnabled: true
+      pathname: 'session-category' # Category main path
+      robots:
+        index: true
+
+    tag:
+      isEnabled: true
+      pathname: 'session-tag' # Tag main path
+      robots:
+        index: false
+
+    isRelatedPostsEnabled: true
+    relatedPostsCount: 4
+
 analytics:
   vendors:
     googleAnalytics:

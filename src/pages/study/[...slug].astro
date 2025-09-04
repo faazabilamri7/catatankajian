@@ -1,0 +1,27 @@
+---
+import { fetchStudies, findStudiesBySlugs } from '~/utils/study';
+import { fetchSessions } from '~/utils/session';
+import StudySingle from '~/components/study/StudySingle.astro';
+import type { Study, Session } from '~/types';
+
+export async function getStaticPaths() {
+  const studies = await fetchStudies();
+  return studies.map((study) => ({
+    params: { slug: study.permalink },
+    props: { study },
+  }));
+}
+
+const { study } = Astro.props as { study: Study };
+const { slug } = Astro.params;
+
+// Fetch sessions related to this study
+// Assuming sessions have a studyId field in frontmatter
+const allSessions = await fetchSessions();
+const studySessions = allSessions.filter((session) => (session as any).studyId === study.id);
+
+// Sort sessions chronologically (newest first by default)
+const sortedSessions = studySessions.sort((a, b) => b.publishDate.getTime() - a.publishDate.getTime());
+---
+
+<StudySingle study={study} sessions={sortedSessions} />

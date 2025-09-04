@@ -1,0 +1,155 @@
+---
+import type { Study, Session } from '~/types';
+
+export interface Props {
+  study: Study;
+  sessions: Session[];
+}
+
+const { study, sessions } = Astro.props;
+
+// Calculate progress (placeholder: assume some sessions are completed)
+const totalSessions = sessions.length;
+const completedSessions = Math.floor(totalSessions * 0.6); // Placeholder
+const progressPercentage = totalSessions > 0 ? (completedSessions / totalSessions) * 100 : 0;
+
+// Group sessions by category
+const categories = sessions.reduce((acc, session) => {
+  const category = session.category?.title || 'Uncategorized';
+  if (!acc[category]) acc[category] = [];
+  acc[category].push(session);
+  return acc;
+}, {} as Record<string, Session[]>);
+
+// Collect all tags
+const allTags = sessions.flatMap(session => session.tags || []);
+const uniqueTags = Array.from(new Set(allTags.map(tag => tag.title)))
+  .map(title => allTags.find(tag => tag.title === title)!);
+---
+
+<!-- Mobile Menu Toggle -->
+<div class="lg:hidden mb-4">
+  <button
+    id="sidebar-toggle"
+    class="flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:text-gray-300 transition-colors"
+  >
+    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+    </svg>
+    Study Menu
+  </button>
+</div>
+
+<!-- Sidebar -->
+<div id="study-sidebar" class="lg:sticky lg:top-8 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700 lg:block hidden">
+  <!-- Progress Indicator -->
+  <div class="mb-6">
+    <h3 class="text-lg font-semibold mb-3 text-gray-900 dark:text-white">Study Progress</h3>
+    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-2">
+      <div
+        class="bg-blue-500 h-2 rounded-full transition-all duration-300"
+        style={`width: ${progressPercentage}%`}
+      ></div>
+    </div>
+    <p class="text-sm text-gray-600 dark:text-gray-400">
+      {completedSessions} of {totalSessions} sessions completed ({Math.round(progressPercentage)}%)
+    </p>
+  </div>
+
+  <!-- Search -->
+  <div class="mb-6">
+    <h3 class="text-lg font-semibold mb-3 text-gray-900 dark:text-white">Search Sessions</h3>
+    <input
+      type="text"
+      id="session-search"
+      placeholder="Search sessions..."
+      class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+    />
+  </div>
+
+  <!-- Categories -->
+  <div class="mb-6">
+    <h3 class="text-lg font-semibold mb-3 text-gray-900 dark:text-white">Categories</h3>
+    <div class="space-y-2">
+      {Object.entries(categories).map(([category, categorySessions]) => (
+        <div class="flex items-center justify-between">
+          <span class="text-gray-700 dark:text-gray-300">{category}</span>
+          <span class="text-sm text-gray-500 dark:text-gray-400">({categorySessions.length})</span>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- Tags -->
+  <div class="mb-6">
+    <h3 class="text-lg font-semibold mb-3 text-gray-900 dark:text-white">Tags</h3>
+    <div class="flex flex-wrap gap-2">
+      {uniqueTags.map((tag) => (
+        <span class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-xs px-2 py-1 rounded cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+          {tag.title}
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <!-- Quick Links -->
+  <div>
+    <h3 class="text-lg font-semibold mb-3 text-gray-900 dark:text-white">Quick Links</h3>
+    <div class="space-y-2">
+      <a href="#study-content" class="block text-blue-600 dark:text-blue-400 hover:underline">Study Overview</a>
+      <a href="#sessions" class="block text-blue-600 dark:text-blue-400 hover:underline">All Sessions</a>
+      <a href="#related" class="block text-blue-600 dark:text-blue-400 hover:underline">Related Studies</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const sidebar = document.getElementById('study-sidebar');
+    const toggle = document.getElementById('sidebar-toggle');
+    const searchInput = document.getElementById('session-search') as HTMLInputElement;
+    const sessionItems = document.querySelectorAll('[data-session-item]');
+
+    // Mobile toggle
+    if (toggle && sidebar) {
+      toggle.addEventListener('click', () => {
+        sidebar.classList.toggle('hidden');
+        sidebar.classList.toggle('block');
+      });
+    }
+
+    // Search functionality
+    if (searchInput && sessionItems.length > 0) {
+      searchInput.addEventListener('input', (e) => {
+        const query = (e.target as HTMLInputElement).value.toLowerCase();
+        sessionItems.forEach((item) => {
+          const title = item.querySelector('h3')?.textContent?.toLowerCase() || '';
+          const excerpt = item.querySelector('p')?.textContent?.toLowerCase() || '';
+          const tags = Array.from(item.querySelectorAll('[data-tag]')).map(tag => tag.textContent?.toLowerCase() || '').join(' ');
+
+          if (title.includes(query) || excerpt.includes(query) || tags.includes(query)) {
+            (item as HTMLElement).style.display = '';
+          } else {
+            (item as HTMLElement).style.display = 'none';
+          }
+        });
+      });
+    }
+
+    // Tag filtering
+    const tagElements = document.querySelectorAll('[data-tag]');
+    tagElements.forEach(tag => {
+      tag.addEventListener('click', () => {
+        const tagText = tag.textContent?.toLowerCase();
+        sessionItems.forEach((item) => {
+          const itemTags = Array.from(item.querySelectorAll('[data-tag]')).map(t => t.textContent?.toLowerCase() || '');
+          if (itemTags.includes(tagText)) {
+            (item as HTMLElement).style.display = '';
+          } else {
+            (item as HTMLElement).style.display = 'none';
+          }
+        });
+      });
+    });
+  });
+</script>
